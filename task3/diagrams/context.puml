@@ -1,0 +1,21 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+
+title Bank Standart Context Diagrm
+
+Person(customer, "Customer", "A bank customer")
+
+System(bank, "Bank System", "")
+
+System(pcallcenter, "Partner Call Center", "Serves extra appeals")
+
+System_Ext(telecom, "Telecom operator", "SMS-exchange provider")
+
+
+Rel(customer, bank, "Uses")
+Rel(bank, pcallcenter, "Redirects extra appeals")
+Rel(bank, telecom, "Sends customer's confirmations")
+Rel(telecom, customer, "Send bank's information")
+
+@enduml

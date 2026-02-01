@@ -1,0 +1,54 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+
+title Bank Standar Container Diagram
+
+
+Person(customer, "Customer", "A bank customer")
+Person(fm, "Front-Office Manager", "Serves customers in bank branch")
+Person(bm, "Back-Office Manager", "Maintain bank's and customer's assets")
+
+System_Boundary(b, "Bank Standar IT cluster") {
+    Container(site, "Website", "PHP/React.js", "Provides information about the bank")
+    Container(lb, "Load balancer", "Nginx", "Balances traffic between multiple backends")
+    Container(ibweb, "Internet Bank Web App", "JS/React.js", "Provides web interface for bank functionalityf")
+    Container(ibback, "Internat Bank Backend", "JS/Node.js", "Provide api for bank functianality.")
+    Container(absc, "Automative Bank System Client", "Delphi", "Provide user interface for ABS DB")
+    ContainerDb(absdb, "Automative Bank System Database", "Oracle", "Stores and manipulates ABS data")
+    ContainerDb(dict, "Dictionary Data Mart", "Redis", "Provides fast access to bank's dictionary data")
+    Container(callcenter, "On-site Call Center system", "Spring Boot", "Manages call center work")
+    Container(tg, "Telecom Gateway", "", "Manages SMS-exchange between bank and customer through telecom")
+    Container(email, "Email server", "SMTP", "Provide way to communication within bank")
+}
+
+System_Ext(pcallcenter, "Partner Call Center system", "Manages parner call center work", "")
+System_Ext(telecom, "Telecom operator", "Provides SMS-channel with customers", "")
+
+Rel(customer, site, "Learns about bank/Sends deposit requests")
+Rel(customer, ibweb, "Manages its assets")
+
+Rel(fm, absc, "Processes customer requests")
+Rel(bm, absc, "Manages bank assets")
+
+Rel(site, lb, "")
+Rel(ibweb, lb, "")
+
+Rel(lb, ibback, "")
+
+Rel(ibback, absdb, "Sends assets requests")
+Rel(ibback, dict, "Queries dictionary data")
+
+Rel(absc, absdb, "Manages bank data")
+
+Rel(dict, absdb, "Requests bank dictionaries")
+
+Rel(absdb, tg, "Sends request about SMS notifications")
+Rel(tg, telecom, "Sends request")
+
+Rel(callcenter, pcallcenter, "Redirects extra customer communication")
+
+Rel(fm, email, "Exchanges deposits data")
+Rel(bm, email, "Exchanges deposits data")
+
+@enduml
