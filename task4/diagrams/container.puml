@@ -1,0 +1,37 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Bank Standart Container Diagram - Rate Delivery
+
+Person(co, "Call Center Operator", "Bank employee")
+Person(pco, "Partner Call Center Operator", "Partner company employee")
+
+System_Boundary(bank, "Bank Standart IT cluster") {
+    ContainerDb(absdb, "ABS Database", "Oracle", "Stores deposit rates")
+    Container(rateapi, "Rate API", "PL/SQL", "REST API for rates")
+    Container(export, "Export Service", "Java/Python", "Exports CSV to SFTP")
+
+    Container(ccweb, "Web UI", "React.js", "Operator interface")
+    Container(ccapi, "Backend", "Java Spring", "Call center backend")
+    ContainerDb(cccache, "Rate Cache", "Redis", "Cached rates")
+
+    Container(sftp, "SFTP Server", "Linux", "File storage")
+}
+
+System_Ext(partner_cc, "Partner Call Center", "External partner system")
+
+Rel(absdb, rateapi, "Provides data", "SQL")
+Rel(rateapi, ccapi, "Sends rates", "REST/JSON")
+
+Rel(ccapi, cccache, "Caches data", "Redis")
+Rel(ccapi, ccweb, "Displays rates", "HTTP")
+
+Rel(absdb, export, "Provides data", "SQL")
+Rel(export, sftp, "Uploads CSV", "SFTP")
+
+Rel(sftp, partner_cc, "Downloads file", "SFTP")
+
+Rel(co, ccweb, "Views rates", "Browser")
+Rel(pco, partner_cc, "Views rates", "Partner UI")
+
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Bank Standart Context Diagram - Rate Delivery
+
+Person(co, "Call Center Operator", "Bank employee")
+Person(pco, "Partner Operator", "Partner company employee")
+
+System(bank, "Bank System", "")
+System(callcenter, "Call Center", "CRM for call management")
+System_Ext(pcallcenter, "Partner Call Center", "External partner system")
+System_Ext(sftp, "SFTP Server", "File exchange for rates")
+
+Rel(bank, callcenter, "Provides rates", "REST API")
+Rel(bank, sftp, "Uploads CSV", "SFTP")
+Rel(sftp, pcallcenter, "Downloads file", "SFTP")
+
+Rel(co, callcenter, "Views rates", "Web UI")
+Rel(pco, pcallcenter, "Views rates", "Partner UI")
+
+@enduml
